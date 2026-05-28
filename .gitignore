@@ -1,6 +1,8 @@
+cat << 'EOF' > .gitignore
 build/
-cmake-build-*/
-# Executáveis
-meu_sistema
-*.out
-*.o
+.cache/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+EOF
