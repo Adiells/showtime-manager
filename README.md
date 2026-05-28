@@ -70,7 +70,7 @@ classDiagram
 ```
 ---
 
-## 5. Análise de Relações de Ciclo de Vida
+## 4. Análise de Relações de Ciclo de Vida
 
 No diagrama UML do sistema, as relações de dependência são definidas da seguinte forma:
 
