@@ -62,8 +62,48 @@ classDiagram
         +listarSessoes() void
     }
 
+    class Ingresso {
+        <<abstract>>
+        -string tituloFilme
+        -double precoBase
+        +calcularPreco()* double
+        +descrever(ostream) void
+        +getTituloFilme() string
+        +setLogDestruicao(vector~string~*) void
+        +~Ingresso()
+    }
+
+    class IngressoPadrao {
+        -int classificacaoIndicativa
+        +calcularPreco() double
+        +descrever(ostream) void
+        +scanCode() string
+        +canEnter(int idade) bool
+        +~IngressoPadrao()
+    }
+
+    class IngressoPremium {
+        -double taxaServico
+        +calcularPreco() double
+        +descrever(ostream) void
+        +scanCode() string
+        +canEnter(int idade) bool
+        +~IngressoPremium()
+    }
+
+    class Escaneavel {
+        <<interface>>
+        +scanCode()* string
+        +canEnter(int idade)* bool
+        +~Escaneavel()
+    }
+
     Filme <|-- FilmeRegular : Herança
     Filme <|-- Filme3D : Herança
+    Ingresso <|-- IngressoPadrao : Herança
+    Ingresso <|-- IngressoPremium : Herança
+    Escaneavel <|.. IngressoPadrao : Interface
+    Escaneavel <|.. IngressoPremium : Interface
     Sessao "1" *-- "1" Filme : Agregação/Ponteiro
     Sessao "1" *-- "1" Sala : Composição
     Cronograma "1" *-- "*" Sessao : Composição
@@ -79,4 +119,12 @@ No diagrama UML do sistema, as relações de dependência são definidas da segu
 * **Composição ($\blacklozenge$): `Cronograma` $\blacklozenge$–> `Sessao`**
   * *Justificativa:* Uma sessão de exibição não possui razão de existir de forma isolada fora de uma grade horária física real. Assim, o `Cronograma` atua como a classe dona absoluta: ele instancia e aloca as sessões internamente e, no momento em que a sua própria estrutura deixa de existir ou é desalocada da memória, seu destrutor varre a coleção eliminando e limpando da memória todas as instâncias de `Sessao` dependentes associadas.
 
+---
 
+## 5. Herança Avançada
+
+A hierarquia do TP2 usa `Ticket`/`Ingresso` como classe base abstrata, com `calculate_price()` como método virtual puro, `describe()` como método virtual com implementação padrão e destrutor virtual para permitir deleção segura via ponteiro para a base. As classes concretas `StandardTicket`/`IngressoPadrao` e `PremiumTicket`/`IngressoPremium` sobrescrevem os métodos puros; `StandardTicket::describe()` chama `Ticket::describe()` antes de complementar a saída, demonstrando reaproveitamento da implementação da base.
+
+A interface pura `Scannable`/`Escaneavel` modela a capacidade de leitura e validação de entrada, independente da hierarquia principal. `StandardTicket` e `PremiumTicket` usam herança pública múltipla (`Ticket` + `Scannable`) sem diamante com estado, pois `Scannable` não possui atributos.
+
+`PremiumTicket` foi marcado como `final` porque representa o produto de maior prioridade comercial do sistema: a regra de preço `precoBase + taxaServico` e a exigência de idade mínima de 18 anos não devem ser especializadas por subclasses. Essa marcação garante, em tempo de compilação, que nenhuma classe derive de `PremiumTicket` para alterar essas invariantes.
