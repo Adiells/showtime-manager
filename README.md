@@ -128,3 +128,38 @@ A hierarquia do TP2 usa `Ticket`/`Ingresso` como classe base abstrata, com `calc
 A interface pura `Scannable`/`Escaneavel` modela a capacidade de leitura e validação de entrada, independente da hierarquia principal. `StandardTicket` e `PremiumTicket` usam herança pública múltipla (`Ticket` + `Scannable`) sem diamante com estado, pois `Scannable` não possui atributos.
 
 `PremiumTicket` foi marcado como `final` porque representa o produto de maior prioridade comercial do sistema: a regra de preço `precoBase + taxaServico` e a exigência de idade mínima de 18 anos não devem ser especializadas por subclasses. Essa marcação garante, em tempo de compilação, que nenhuma classe derive de `PremiumTicket` para alterar essas invariantes.
+
+## 6. Como Rodar o Projeto
+
+### Pré-requisitos
+- Compilador compatível com C++17 (ex: GCC 9+ ou Clang 9+)
+- CMake 3.15 ou superior
+- Git (para download do Catch2 via FetchContent)
+
+### Passo 1: Configurar a compilação (CMake)
+Crie o diretório de build e configure o projeto em modo Debug para habilitar o AddressSanitizer:
+```bash
+cmake -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+```
+
+### Passo 2: Compilar o projeto
+Compile os binários do executável principal (`showtime_manager`) e dos testes (`testes`):
+```bash
+cmake --build build
+```
+
+### Passo 3: Executar o sistema principal (Roteiro de Testes Manuais)
+Rode o executável para visualizar a validação manual das classes, polimorfismo, encapsulamento e ciclo de vida:
+```bash
+./build/showtime_manager
+```
+
+### Passo 4: Executar os testes automatizados (Catch2)
+Você pode rodar os testes via CTest ou executando o binário de testes diretamente:
+```bash
+# Via CTest (resumo)
+cd build && ctest --output-on-failure
+
+# Ou diretamente pelo binário (detalhado)
+./build/testes
+```
