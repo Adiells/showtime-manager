@@ -1,8 +1,11 @@
 #include "Movie.hpp"
 #include "Room.hpp"
 #include "Schedule.hpp"
+#include "Ticket.hpp"
 #include <iostream>
 #include <memory>
+#include <sstream>
+#include <vector>
 
 int main() {
     std::cout << "--- ROTEIRO DE TESTES MANUAIS COMPLETOS ---\n\n";
@@ -101,6 +104,42 @@ int main() {
     std::cout << "O cronograma acabou, mas o filme agregado original ainda existe na memória.\n";
     std::cout << "Título do filme sobrevivente: " << shared_movie->get_title() << "\n\n";
 
+    // ==========================================
+    // TP2: Heranca, Polimorfismo e Interface Pura
+    // ==========================================
+    std::cout << "###########################################\n";
+    std::cout << "[TP2] Heranca com destrutor virtual:\n";
+    std::cout << "###########################################\n";
+    Ticket* base_ticket = new StandardTicket("Interstellar", 25.50, 12);
+    delete base_ticket;
+    std::cout << "\n";
+
+    std::cout << "###########################################\n";
+    std::cout << "[TP2] Polimorfismo dinamico com unique_ptr:\n";
+    std::cout << "###########################################\n";
+    {
+        std::vector<std::unique_ptr<Ticket>> tickets;
+        tickets.push_back(std::make_unique<StandardTicket>("Interstellar", 25.50, 12));
+        tickets.push_back(std::make_unique<PremiumTicket>("Duna 2", 30.00, 12.00));
+
+        for (const auto& ticket : tickets) {
+            std::ostringstream description;
+            ticket->describe(description);
+            std::cout << description.str() << " | preco: R$ " << ticket->calculate_price() << "\n";
+        }
+
+        const Ticket* highest = highest_value_ticket(tickets);
+        if (highest != nullptr) {
+            std::cout << "Maior ingresso: " << highest->get_movie_title()
+                      << " por R$ " << highest->calculate_price() << "\n";
+        }
+
+        const StandardTicket scannable_ticket("Matrix", 22.00, 14);
+        std::cout << "Codigo lido pela interface Scannable: "
+                  << read_scan_code(scannable_ticket) << "\n";
+        std::cout << "Saindo do bloco de ingressos; unique_ptr deve destruir derivadas antes da base.\n";
+    }
+    std::cout << "\n";
 
     // Finalização do programa - Limpeza automática do escopo global
     std::cout << "===========================================\n";
