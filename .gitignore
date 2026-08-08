@@ -1,8 +1,8 @@
-cat << 'EOF' > .gitignore
 build/
+build-*/
 .cache/
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
 Makefile
-EOF
+*.json
