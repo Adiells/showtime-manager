@@ -39,6 +39,14 @@ inline void require(bool condition, const char* expression, const char* file, in
     }
 }
 
+inline void require_false(bool condition, const char* expression, const char* file, int line) {
+    if (condition) {
+        std::ostringstream message;
+        message << file << ":" << line << ": REQUIRE_FALSE(" << expression << ") failed";
+        throw AssertionFailure(message.str());
+    }
+}
+
 } // namespace catch_shim
 
 #define CATCH_SHIM_CONCAT_IMPL(left, right) left##right
@@ -50,5 +58,17 @@ inline void require(bool condition, const char* expression, const char* file, in
     static void CATCH_SHIM_CONCAT(test_case_, __LINE__)()
 
 #define REQUIRE(expression) catch_shim::require(static_cast<bool>(expression), #expression, __FILE__, __LINE__)
+
+#define REQUIRE_FALSE(expression) catch_shim::require_false(static_cast<bool>(expression), #expression, __FILE__, __LINE__)
+
+// REQUIRE_THROWS_AS: verifica que a expressao lanca uma excecao do tipo dado
+#define REQUIRE_THROWS_AS(expression, exception_type) \
+    do { \
+        bool caught = false; \
+        try { expression; } \
+        catch (const exception_type&) { caught = true; } \
+        catch (...) {} \
+        catch_shim::require(caught, "REQUIRE_THROWS_AS(" #expression ", " #exception_type ")", __FILE__, __LINE__); \
+    } while (false)
 
 #endif
